@@ -83,6 +83,16 @@ def compare(metrics, baseline):
             (metrics[k] > v if k == "hallucination" else metrics[k] < v)]
 
 
+def exit_code(report, ci=False):
+    if ci and report["mode"] == "graph" and report["gate"] == "BLOCK":
+        if (report["defects"] == {"incident identity": 1}
+                and report["identity"]["status"] == "BLOCK"
+                and report["passed"] == len(report["rows"]) and not report["regressions"]):
+            print("::warning::Regression suite passed. Incident identity failed. Release blocked.")
+            return 0
+    return int(report["gate"] != "PASS")
+
+
 async def main(args):
     mode = "live" if args.url else "graph"
     build = None if args.url else adapter.workflow()
@@ -119,12 +129,14 @@ async def main(args):
             report["defects"]["incident identity"] = 1
             report["gate"] = "BLOCK"
     publish(report)
-    return int(report["gate"] == "BLOCK")
+    return exit_code(report, args.ci)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--url")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--ci", action="store_true", help="Report the identity hold separately from regression failures")
+    mode.add_argument("--url")
     parser.add_argument("--target", help="Deployment/model revision")
     parser.add_argument("--cost", type=float, help="Measured total inference spend in USD")
     args = parser.parse_args()

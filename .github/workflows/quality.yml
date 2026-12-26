@@ -4,6 +4,8 @@ permissions:
   contents: read
 jobs:
   regression:
+    outputs:
+      gate: ${{ steps.evaluate.outputs.gate }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -24,16 +26,37 @@ jobs:
           python-version: '3.14'
       - run: python -m pip install -r requirements.txt
       - run: python -m pytest -q test_platform.py
-      - run: python evaluate.py
+      - name: Run regression checks and report release readiness
+        id: evaluate
+        run: |
+          python evaluate.py --ci
+          gate=$(jq -er '.gate' "$(ls -t runs/graph/*.json | head -1)")
+          echo "gate=$gate" >> "$GITHUB_OUTPUT"
+          echo "### Release readiness — $gate" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$gate" = BLOCK ]; then
+            echo "Incident identity failed. Review the graph-evidence artifact." >> "$GITHUB_STEP_SUMMARY"
+          fi
       - if: always()
         uses: actions/upload-artifact@v4
         with:
           name: graph-evidence
           path: runs/graph
           retention-days: 14
-  review:
+  release:
     if: github.event_name == 'workflow_dispatch'
     needs: regression
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require a passing release decision
+        env:
+          GATE: ${{ needs.regression.outputs.gate }}
+        run: |
+          if [ "$GATE" != PASS ]; then
+            echo "::error::Release blocked. See the regression summary and graph-evidence artifact."
+            exit 1
+          fi
+  review:
+    needs: release
     runs-on: ubuntu-latest
     environment: qe-review
     steps:

@@ -95,8 +95,9 @@ reason and answer terms. A case passes only when all applicable checks pass.
 
 The runner blocks a run if any case fails, the test IDs change, a baseline
 metric disappears or an average worsens after rounding to four decimal places.
-The workflow also blocks on a failed identity check, even at 100% regression
-completion.
+A failed identity check blocks release even at 100% regression completion.
+In `--ci` mode that finding alone produces a warning and a successful exit.
+The manual release job requires a passing decision before human review.
 
 The [baseline](baseline.json) uses the first controlled run for workflow
 comparisons. The live baseline requires 100% completion until a measured

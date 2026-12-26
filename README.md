@@ -83,6 +83,12 @@ The model receives requirement text, test IDs, failures and tool names. Its [sam
 
 - Add reviewed scenarios to [requirements.json](requirements.json). Include the risk, question, expected decision, ordered tools and required answer terms. For retrieval tests, list the expected runbook filenames. New fault types need support in [adapter.py](adapter.py).
 - To test a new Copilot revision, update [copilot.rev](copilot.rev) and the local checkout together. Review changes in coverage and scores before updating [baseline.json](baseline.json) in a separate change.
-- The [GitHub Actions workflow](.github/workflows/quality.yml) runs on pushes and pull requests and archives the evidence. To enforce the gate, make the regression job a required branch check. For manual reviews, configure required reviewers and prevent self-review in the `qe-review` environment. Without those settings, GitHub can let the review job proceed automatically. The workflow does not deploy the application.
+## CI and release review
+
+Run `python evaluate.py --ci` to reproduce the regression job locally. It exits successfully when the identity check is the only blocker. The dashboard still shows **BLOCK**. Failed regression cases, baseline changes that worsen scores and execution errors still fail CI.
+
+To check release readiness, open **Actions → Copilot quality → Run workflow** in GitHub. The release job reads the decision from that same run. A blocked or missing decision stops the workflow before human review.
+
+The [GitHub Actions workflow](.github/workflows/quality.yml) runs on pushes and pull requests and archives the evidence. To enforce the gate, make the regression job a required branch check. For manual reviews, configure required reviewers and prevent self-review in the `qe-review` environment. Without those settings, GitHub can let the review job proceed automatically. The workflow does not deploy the application.
 
 The [strategy and architecture notes](STRATEGY.md) explain the scoring rules, thresholds, remaining risks and who owns each release decision.

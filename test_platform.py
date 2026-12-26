@@ -69,3 +69,14 @@ def test_no_invented_defects():
     data = json.dumps(dict(response=json.dumps(dict(cases=[],triage=[dict(test="SAFE-base")])))).encode()
     with patch("assist.urlopen", return_value=BytesIO(data)):
         assert not assist.draft(dict(rows=[], timestamp="now"), "local")["suggestions"]["triage"]
+
+
+def test_ci_separates_identity_from_regressions():
+    from evaluate import exit_code
+    report = dict(mode="graph", gate="BLOCK", defects={"incident identity": 1},
+                  identity={"status": "BLOCK"}, passed=1, rows=[{}], regressions=[])
+    assert exit_code(report) == 1
+    assert exit_code(report, ci=True) == 0
+    assert exit_code(dict(report, regressions=["recall"]), ci=True) == 1
+    assert exit_code(dict(report, passed=0), ci=True) == 1
+    assert exit_code(dict(report, gate="PASS", defects={}, identity={"status": "PASS"}), ci=True) == 0

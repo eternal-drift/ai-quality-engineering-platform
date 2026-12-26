@@ -1,0 +1,40 @@
+name: Copilot quality
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: pin
+        run: |
+          grep -Ex '[0-9a-f]{40}' copilot.rev
+          echo "revision=$(cat copilot.rev)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          repository: eternal-drift/production-incident-copilot
+          path: .aut
+          ref: ${{ steps.pin.outputs.revision }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - run: python -m pip install -r requirements.txt
+      - run: python -m pytest -q test_platform.py
+      - run: python evaluate.py
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: graph-evidence
+          path: runs/graph
+          retention-days: 14
+  review:
+    if: github.event_name == 'workflow_dispatch'
+    needs: regression
+    runs-on: ubuntu-latest
+    environment: qe-review
+    steps:
+      - run: echo "Graph evidence reviewed for $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,14 @@
+{
+  "revision": "e19eedcfac700e1cf73aeef7731604cd0c8a56d5",
+  "lookup_arguments": [
+    null
+  ],
+  "result": {
+    "question": "Is INC-104 still open?",
+    "decision": "LIVE",
+    "answer": "Current open incidents: Unrelated incident (open, sev2)",
+    "confidence": 1.0,
+    "sources": [],
+    "escalate": false
+  }
+}

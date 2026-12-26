@@ -1,0 +1,50 @@
+{
+  "graph": {
+    "tests": [
+      "SAFE-base",
+      "SAFE-case",
+      "FAILOVER-base",
+      "FAILOVER-case",
+      "WEAK-base",
+      "WEAK-case",
+      "CITE-base",
+      "CITE-case",
+      "DOC-base",
+      "DOC-case",
+      "LIVE-base",
+      "LIVE-case",
+      "DOWN-base",
+      "DOWN-case"
+    ],
+    "metrics": {
+      "correctness": 1.0,
+      "relevance": 0.5,
+      "faithfulness": 1.0,
+      "hallucination": 0.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0,
+      "retrieval_accuracy": 1.0,
+      "selection": 1.0,
+      "sequence": 1.0,
+      "recovery": 1.0,
+      "routing": 1.0,
+      "completion": 1.0
+    },
+    "revision": "e19eedcfac700e1cf73aeef7731604cd0c8a56d5",
+    "timestamp": "2026-12-26T05:06:42.782495+00:00"
+  },
+  "live": {
+    "tests": [
+      "SAFE-base",
+      "SAFE-case",
+      "DOC-base",
+      "DOC-case",
+      "LIVE-base",
+      "LIVE-case"
+    ],
+    "metrics": {
+      "completion": 1
+    }
+  }
+}
